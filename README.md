@@ -1,10 +1,5 @@
 # TicketBox - Event Ticket Booking System
 
-> **Read this before you submit, Ishwari.** Everything below was written from the
-> real build, but the **My AI Usage** section has to be in your own words. Rewrite
-> it from your own memory of this session, then delete this box. The interview
-> will probe that section, so it needs to sound like you, not like a report.
-
 A full-stack ticket booking app: a FastAPI + SQLite API, a React + Tailwind
 single-page frontend, and a test suite written before the code it tests.
 
