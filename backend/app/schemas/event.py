@@ -2,10 +2,12 @@
 
 from __future__ import annotations
 
+from datetime import datetime
 from decimal import Decimal
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
+from app.core.timeutils import to_utc_naive
 from app.schemas.common import Money, UtcDatetime
 
 
@@ -17,6 +19,12 @@ class EventBase(BaseModel):
     starts_at: UtcDatetime = Field(examples=["2026-12-31T18:30:00+00:00"])
     ticket_price: Decimal = Field(ge=0, max_digits=10, decimal_places=2, examples=[1499.00])
     seats_available: int = Field(ge=0, le=1_000_000, examples=[120])
+
+    @field_validator("starts_at")
+    @classmethod
+    def normalise_start(cls, value: datetime) -> datetime:
+        """Store every start time as naive UTC, whatever offset arrived."""
+        return to_utc_naive(value)
 
     @field_validator("event_code")
     @classmethod
@@ -48,6 +56,11 @@ class EventUpdate(BaseModel):
     starts_at: UtcDatetime | None = None
     ticket_price: Decimal | None = Field(default=None, ge=0, max_digits=10, decimal_places=2)
     seats_available: int | None = Field(default=None, ge=0, le=1_000_000)
+
+    @field_validator("starts_at")
+    @classmethod
+    def normalise_start(cls, value: datetime | None) -> datetime | None:
+        return to_utc_naive(value) if value is not None else None
 
     @field_validator("event_code")
     @classmethod

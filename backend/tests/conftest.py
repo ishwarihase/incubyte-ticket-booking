@@ -12,7 +12,7 @@ import tempfile
 
 _TMP_DIR = tempfile.mkdtemp(prefix="ticketbox-tests-")
 os.environ["DATABASE_URL"] = f"sqlite:///{_TMP_DIR}/test.db"
-os.environ["SECRET_KEY"] = "test-secret-key"
+os.environ["SECRET_KEY"] = "test-secret-key-that-is-long-enough-for-hs256"
 
 import pytest  # noqa: E402
 from fastapi.testclient import TestClient  # noqa: E402

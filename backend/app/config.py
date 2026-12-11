@@ -34,7 +34,7 @@ def get_settings() -> Settings:
         app_name="TicketBox API",
         api_prefix="/api",
         database_url=os.getenv("DATABASE_URL", "sqlite:///./ticketbox.db"),
-        secret_key=os.getenv("SECRET_KEY", "dev-only-secret-change-me"),
+        secret_key=os.getenv("SECRET_KEY", "dev-only-secret-change-me-before-deploying-anywhere"),
         jwt_algorithm="HS256",
         access_token_expire_minutes=int(os.getenv("ACCESS_TOKEN_EXPIRE_MINUTES", "120")),
         cors_origins=_csv(

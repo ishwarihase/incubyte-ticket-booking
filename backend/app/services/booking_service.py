@@ -10,7 +10,7 @@ from decimal import Decimal
 
 from sqlalchemy.orm import Session
 
-from app.core.errors import ForbiddenError, NotFoundError, ValidationError
+from app.core.errors import ConflictError, ForbiddenError, NotFoundError, ValidationError
 from app.core.timeutils import utcnow
 from app.models import Booking, BookingStatus, Event, User
 from app.repositories.booking_repository import BookingRepository
@@ -60,7 +60,7 @@ class BookingService:
         if booking.user_id != user.id:
             raise ForbiddenError("You can only cancel your own bookings.")
         if booking.status == BookingStatus.CANCELLED.value:
-            raise ValidationError("This booking has already been cancelled.")
+            raise ConflictError("This booking has already been cancelled.")
         if booking.event.is_past:
             raise ValidationError(
                 "This event has already started, so the booking can no longer be cancelled."
