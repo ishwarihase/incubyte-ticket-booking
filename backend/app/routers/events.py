@@ -14,8 +14,10 @@ from sqlalchemy.orm import Session
 
 from app.core.deps import get_current_user, require_admin
 from app.database import get_db
-from app.models import Event, User
+from app.models import Booking, Event, User
+from app.schemas.booking import BookingPublic, BookingRequest
 from app.schemas.event import EventCreate, EventPublic, EventUpdate
+from app.services.booking_service import BookingService
 from app.services.event_service import EventService
 
 router = APIRouter(prefix="/events", tags=["events"])
@@ -55,6 +57,17 @@ def search_events(
         min_price=min_price,
         max_price=max_price,
     )
+
+
+@router.post("/{event_id}/book", response_model=BookingPublic, status_code=status.HTTP_201_CREATED)
+def book_tickets(
+    event_id: int,
+    payload: BookingRequest,
+    session: Session = Depends(get_db),
+    user: User = Depends(get_current_user),
+) -> Booking:
+    """Book tickets for an event, reducing the seats available."""
+    return BookingService(session).book(user, event_id, payload.tickets)
 
 
 @router.get("/{event_id}", response_model=EventPublic)

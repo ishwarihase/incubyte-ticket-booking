@@ -10,7 +10,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from app.config import settings
 from app.core.errors import register_exception_handlers
 from app.database import init_db
-from app.routers import auth, events
+from app.routers import auth, bookings, events
 
 
 @asynccontextmanager
@@ -37,6 +37,7 @@ def create_app() -> FastAPI:
     register_exception_handlers(app)
     app.include_router(auth.router, prefix=settings.api_prefix)
     app.include_router(events.router, prefix=settings.api_prefix)
+    app.include_router(bookings.router, prefix=settings.api_prefix)
 
     @app.get(f"{settings.api_prefix}/health", tags=["health"])
     def health() -> dict[str, str]:
