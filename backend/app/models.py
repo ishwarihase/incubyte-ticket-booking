@@ -89,6 +89,10 @@ class Booking(Base):
     event: Mapped[Event] = relationship(back_populates="bookings")
 
     @property
+    def is_cancelled(self) -> bool:
+        return self.status == BookingStatus.CANCELLED.value
+
+    @property
     def can_cancel(self) -> bool:
         """A confirmed booking can be cancelled until its event starts."""
-        return self.status == BookingStatus.CONFIRMED.value and not self.event.is_past
+        return not self.is_cancelled and not self.event.is_past

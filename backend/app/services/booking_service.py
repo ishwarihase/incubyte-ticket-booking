@@ -27,11 +27,8 @@ class BookingService:
 
     def book(self, user: User, event_id: int, tickets: int) -> Booking:
         event = self._get_event(event_id)
+        self._reject_if_started(event, action="booked")
 
-        if event.is_past:
-            raise ValidationError(
-                "This event has already started, so tickets can no longer be booked."
-            )
         if tickets > event.seats_available:
             raise ValidationError(
                 f"Only {event.seats_available} seat(s) left for this event, "
@@ -59,17 +56,22 @@ class BookingService:
             raise NotFoundError("Booking not found.")
         if booking.user_id != user.id:
             raise ForbiddenError("You can only cancel your own bookings.")
-        if booking.status == BookingStatus.CANCELLED.value:
+        if booking.is_cancelled:
             raise ConflictError("This booking has already been cancelled.")
-        if booking.event.is_past:
-            raise ValidationError(
-                "This event has already started, so the booking can no longer be cancelled."
-            )
+        self._reject_if_started(booking.event, action="cancelled")
 
         booking.status = BookingStatus.CANCELLED.value
         booking.cancelled_at = utcnow()
         booking.event.seats_available += booking.tickets
         return self._bookings.save(booking)
+
+    @staticmethod
+    def _reject_if_started(event: Event, *, action: str) -> None:
+        """One wording for "too late", shared by booking and cancelling."""
+        if event.is_past:
+            raise ValidationError(
+                f"This event has already started, so tickets can no longer be {action}."
+            )
 
     def _get_event(self, event_id: int) -> Event:
         event = self._events.get_by_id(event_id)
