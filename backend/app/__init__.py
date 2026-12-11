@@ -1,0 +1,1 @@
+"""TicketBox API application package."""
