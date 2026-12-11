@@ -6,7 +6,10 @@ so it is never mistaken for an id.
 
 from __future__ import annotations
 
-from fastapi import APIRouter, Depends, Response, status
+from datetime import datetime
+from decimal import Decimal
+
+from fastapi import APIRouter, Depends, Query, Response, status
 from sqlalchemy.orm import Session
 
 from app.core.deps import get_current_user, require_admin
@@ -25,6 +28,33 @@ def list_upcoming_events(
 ) -> list[Event]:
     """Every event that has not started yet, soonest first."""
     return EventService(session).list_upcoming()
+
+
+@router.get("/search", response_model=list[EventPublic])
+def search_events(
+    name: str | None = Query(default=None, max_length=200, description="Part of the event name"),
+    venue: str | None = Query(default=None, max_length=200, description="Part of the venue"),
+    category: str | None = Query(default=None, max_length=60, description="Exact category"),
+    date_from: datetime | None = Query(default=None, description="Earliest start time (ISO 8601)"),
+    date_to: datetime | None = Query(default=None, description="Latest start time (ISO 8601)"),
+    min_price: Decimal | None = Query(default=None, ge=0, description="Lowest ticket price"),
+    max_price: Decimal | None = Query(default=None, ge=0, description="Highest ticket price"),
+    session: Session = Depends(get_db),
+    _: User = Depends(get_current_user),
+) -> list[Event]:
+    """Search events by name, venue, category, date range and price range.
+
+    Filters combine with AND; anything left out is ignored.
+    """
+    return EventService(session).search(
+        name=name,
+        venue=venue,
+        category=category,
+        date_from=date_from,
+        date_to=date_to,
+        min_price=min_price,
+        max_price=max_price,
+    )
 
 
 @router.get("/{event_id}", response_model=EventPublic)

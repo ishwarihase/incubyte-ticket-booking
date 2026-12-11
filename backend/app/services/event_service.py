@@ -2,6 +2,9 @@
 
 from __future__ import annotations
 
+from datetime import datetime
+from decimal import Decimal
+
 from sqlalchemy.orm import Session
 
 from app.core.errors import ConflictError, NotFoundError
@@ -51,6 +54,28 @@ class EventService:
 
     def list_upcoming(self) -> list[Event]:
         return self._events.list_upcoming()
+
+    def search(
+        self,
+        *,
+        name: str | None = None,
+        venue: str | None = None,
+        category: str | None = None,
+        date_from: datetime | None = None,
+        date_to: datetime | None = None,
+        min_price: Decimal | None = None,
+        max_price: Decimal | None = None,
+    ) -> list[Event]:
+        """Search by any combination of the filters the brief asks for."""
+        return self._events.search(
+            name=name,
+            venue=venue,
+            category=category,
+            date_from=date_from,
+            date_to=date_to,
+            min_price=min_price,
+            max_price=max_price,
+        )
 
     def _reject_taken_code(self, event_code: str, ignore_id: int | None = None) -> None:
         existing = self._events.get_by_code(event_code)

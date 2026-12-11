@@ -3,8 +3,9 @@
 from __future__ import annotations
 
 from datetime import datetime
+from decimal import Decimal
 
-from sqlalchemy import select
+from sqlalchemy import Select, select
 from sqlalchemy.orm import Session
 
 from app.core.timeutils import utcnow
@@ -28,6 +29,36 @@ class EventRepository:
         statement = (
             select(Event).where(Event.starts_at >= (now or utcnow())).order_by(Event.starts_at)
         )
+        return list(self._session.execute(statement).scalars())
+
+    def search(
+        self,
+        *,
+        name: str | None = None,
+        venue: str | None = None,
+        category: str | None = None,
+        date_from: datetime | None = None,
+        date_to: datetime | None = None,
+        min_price: Decimal | None = None,
+        max_price: Decimal | None = None,
+    ) -> list[Event]:
+        """Return events matching every filter that was supplied."""
+        statement: Select = select(Event)
+        if name:
+            statement = statement.where(Event.name.ilike(f"%{name}%"))
+        if venue:
+            statement = statement.where(Event.venue.ilike(f"%{venue}%"))
+        if category:
+            statement = statement.where(Event.category == category.lower())
+        if date_from is not None:
+            statement = statement.where(Event.starts_at >= date_from)
+        if date_to is not None:
+            statement = statement.where(Event.starts_at <= date_to)
+        if min_price is not None:
+            statement = statement.where(Event.ticket_price >= min_price)
+        if max_price is not None:
+            statement = statement.where(Event.ticket_price <= max_price)
+        statement = statement.order_by(Event.starts_at)
         return list(self._session.execute(statement).scalars())
 
     def add(self, event: Event) -> Event:
