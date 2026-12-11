@@ -39,6 +39,12 @@ EVENTS = [
 ]
 
 
+def _evening(days_ahead: int) -> datetime:
+    """19:30 IST on a future day, stored as naive UTC."""
+    today = utcnow().replace(hour=14, minute=0, second=0, microsecond=0)
+    return today + timedelta(days=days_ahead)
+
+
 def ensure_user(session, name: str, email: str, password: str, role: str) -> User:
     user = session.execute(select(User).where(User.email == email)).scalar_one_or_none()
     if user is None:
@@ -69,7 +75,7 @@ def main() -> None:
                         name=name,
                         venue=venue,
                         category=category,
-                        starts_at=utcnow() + timedelta(days=days, hours=5),
+                        starts_at=_evening(days),
                         ticket_price=Decimal(str(price)),
                         seats_available=seats,
                     )
