@@ -43,6 +43,12 @@ class EventService:
             setattr(event, field, value)
         return self._events.save(event)
 
+    def add_seats(self, event_id: int, seats: int) -> Event:
+        """Increase an event's capacity; existing bookings are untouched."""
+        event = self.get(event_id)
+        event.seats_available += seats
+        return self._events.save(event)
+
     def delete(self, event_id: int) -> None:
         self._events.delete(self.get(event_id))
 

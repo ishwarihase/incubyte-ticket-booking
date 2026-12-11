@@ -16,7 +16,7 @@ from app.core.deps import get_current_user, require_admin
 from app.database import get_db
 from app.models import Booking, Event, User
 from app.schemas.booking import BookingPublic, BookingRequest
-from app.schemas.event import EventCreate, EventPublic, EventUpdate
+from app.schemas.event import AddSeatsRequest, EventCreate, EventPublic, EventUpdate
 from app.services.booking_service import BookingService
 from app.services.event_service import EventService
 
@@ -68,6 +68,17 @@ def book_tickets(
 ) -> Booking:
     """Book tickets for an event, reducing the seats available."""
     return BookingService(session).book(user, event_id, payload.tickets)
+
+
+@router.post("/{event_id}/add-seats", response_model=EventPublic)
+def add_seats(
+    event_id: int,
+    payload: AddSeatsRequest,
+    session: Session = Depends(get_db),
+    _: User = Depends(require_admin),
+) -> Event:
+    """Add seats to an event. Administrators only."""
+    return EventService(session).add_seats(event_id, payload.seats)
 
 
 @router.get("/{event_id}", response_model=EventPublic)

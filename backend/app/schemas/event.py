@@ -93,3 +93,9 @@ class EventPublic(BaseModel):
     seats_available: int
     is_past: bool
     is_sold_out: bool
+
+
+class AddSeatsRequest(BaseModel):
+    """Body of POST /api/events/:id/add-seats."""
+
+    seats: int = Field(ge=1, le=100_000, examples=[50], description="Seats to add, 1 or more")
