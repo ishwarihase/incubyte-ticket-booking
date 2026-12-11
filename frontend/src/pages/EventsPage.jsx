@@ -4,7 +4,6 @@ import EmptyState from '../components/EmptyState.jsx'
 import EventCard from '../components/EventCard.jsx'
 import FilterBar from '../components/FilterBar.jsx'
 import { IconSearch, IconTicket } from '../components/icons.jsx'
-import { useToast } from '../components/Toast.jsx'
 import { useAuth } from '../context/AuthContext.jsx'
 import { api } from '../lib/api.js'
 
@@ -37,7 +36,6 @@ function SkeletonCard() {
 
 export default function EventsPage() {
   const { token, user } = useAuth()
-  const toast = useToast()
   const [filters, setFilters] = useState(EMPTY_FILTERS)
   const [events, setEvents] = useState([])
   const [loading, setLoading] = useState(true)
@@ -150,10 +148,7 @@ export default function EventsPage() {
               key={event.id}
               event={event}
               index={index}
-              onBook={(selected) => {
-                setBookingEvent(selected)
-                toast.push('Choose how many tickets you need.')
-              }}
+              onBook={setBookingEvent}
             />
           ))}
         </div>
