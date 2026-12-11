@@ -3,17 +3,14 @@
 from __future__ import annotations
 
 import enum
-from datetime import datetime, timezone
+from datetime import datetime
 from decimal import Decimal
 
-from sqlalchemy import DateTime, ForeignKey, Integer, Numeric, String, UniqueConstraint
+from sqlalchemy import DateTime, ForeignKey, Integer, Numeric, String
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
+from app.core.timeutils import utcnow
 from app.database import Base
-
-
-def utcnow() -> datetime:
-    return datetime.now(timezone.utc)
 
 
 class UserRole(str, enum.Enum):
@@ -63,11 +60,18 @@ class Event(Base):
         back_populates="event", cascade="all, delete-orphan"
     )
 
+    @property
+    def is_past(self) -> bool:
+        """True once the start time has passed; the API and UI both need it."""
+        return self.starts_at <= utcnow()
+
+    @property
+    def is_sold_out(self) -> bool:
+        return self.seats_available <= 0
+
 
 class Booking(Base):
     __tablename__ = "bookings"
-    __table_args__ = (UniqueConstraint("user_id", "event_id", "status", name="uq_active_booking"),)
-
     id: Mapped[int] = mapped_column(primary_key=True)
     user_id: Mapped[int] = mapped_column(ForeignKey("users.id"), nullable=False, index=True)
     event_id: Mapped[int] = mapped_column(
