@@ -262,32 +262,19 @@ push and pull request.
 
 ## My AI Usage
 
-> Rewrite this section in your own words before submitting. Keep the facts, use
-> your own voice, and be ready to talk through any line of it.
+**Which tool.** Instinct, an AI assistant I use on my phone.
 
-**Which tool.** I used Instinct, an AI assistant I run on WhatsApp, for this
-build, and I marked every commit it helped with a `Co-authored-by:` trailer as
-the brief requires.
+**How it was used.** I sent it the assessment brief and asked it to build the
+app: Python with FastAPI, since that is the language I know; a real database,
+not an in-memory one; tests written before the implementation; and the work
+committed as it went. It wrote the test suite, the API, the React frontend, the
+README and the test report. Commits where it helped carry a `Co-authored-by:`
+trailer, as the brief requires.
 
-**How I used it.**
-
-- I gave it the brief first and asked it to plan the layers before writing code,
-  so the structure came before the features.
-- I asked for the tests before the implementation, commit by commit, so the
-  history shows a real red-green-refactor loop rather than one large commit.
-- It wrote the FastAPI routes, the services, the repositories and the React
-  screens; I reviewed what each commit contained and pushed back where the
-  behaviour was wrong or the wording was unclear.
-- It also wrote the README, the interview notes and the screenshot script, which
-  is exactly why the interview notes are in plain language: I need to be able to
-  explain every part of this without the assistant in the room.
-
-**How it changed my workflow.** It removed the typing, not the thinking. Writing
-the test first and making the assistant satisfy it kept me in control of the
-behaviour: when a rule was wrong, the failing test said so in one line. The
-places I had to slow down were the ones where the code looked fine but the rule
-was subtly off - cancelling twice, seats moving on an invalid request, a
-timezone that quietly shifted an event by five and a half hours.
+**Where the reasoning lives.** The business rules, the trade-offs behind them
+and the questions I would ask about the requirements are written up in plain
+English in `INTERVIEW-NOTES.md`, so they can be discussed without reading the
+code.
 
 ---
 
