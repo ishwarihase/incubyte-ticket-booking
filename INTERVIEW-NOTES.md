@@ -1,7 +1,7 @@
 # Interview notes
 
-Plain notes to myself, so I can explain this app out loud without notes in front
-of me. Short sentences on purpose.
+Plain notes on how the app works, so it can be explained out loud without notes
+in front of you. Short sentences on purpose.
 
 ## What it is, in thirty seconds
 
@@ -34,20 +34,20 @@ wrong.
 ## Why Python and FastAPI
 
 The job description names Java, Ruby on Rails and React, with Python under
-"interest to learn". The assessment itself says I can pick Python, Django,
-FastAPI, Node, Rails or Ruby. I picked Python with FastAPI because Python is
-what I actually know, and I would rather write something I can defend line by
-line than something I copied in a language I am still learning.
+"interest to learn". The assessment itself allows Python, Django, FastAPI,
+Node, Rails or Ruby. It was built in Python with FastAPI, the language
+I know, so it can be defended line by line rather than being code in a language
+still being learned.
 
-What I would say out loud: "The framework is not the interesting part of this
+What to say out loud: "The framework is not the interesting part of this
 task. The interesting part is the layering, the tests and the business rules,
-and those carry over to Java or Rails. FastAPI gave me typed request models and
-free API docs, which let me spend my time on the rules."
+and those carry over to Java or Rails. FastAPI provides typed request models
+and free API docs, which leaves the time for the rules."
 
 ## How the login works
 
-- A password is never stored. I store a scrambled version of it, made with a
-  random salt, using PBKDF2 from the Python standard library. When you log in,
+- A password is never stored. The scrambled version of it is made with a random
+  salt, using PBKDF2 from the Python standard library. When you log in,
   the same scramble is applied to what you typed and the two are compared.
 - When the login succeeds, the API gives the browser a token: a signed piece of
   text that says "this is user 7". Signed means the server can tell if anyone
@@ -68,7 +68,7 @@ more than one copy of the server later.
 70 tests, all passing, about 99% of the backend code covered. They are not
 decoration: each one names a rule.
 
-Three I would point at:
+Three worth pointing at:
 
 1. **A bad ticket count must not move the seats.** Book 4 tickets for an event
    with 3 seats left, get an error, then check the seats are still 3.
@@ -87,8 +87,8 @@ routing mistakes, wrong status codes and validation gaps.
 
 **1. "What happens if two people book the last seat at the same time?"**
 Right now SQLite handles one write at a time, so the two bookings queue up and
-the second one is refused for lack of seats. On PostgreSQL I would make the seat
-check and the seat decrement a single conditional update, so the database itself
+the second one is refused for lack of seats. On PostgreSQL the seat check and the
+seat decrement would be a single conditional update, so the database itself
 refuses the second one.
 
 **2. "Why can a cancelled booking never be cancelled again?"**
@@ -117,8 +117,8 @@ actually agreed to pay.
 
 **"Why does deleting an event delete its bookings?"**
 It is a choice, and the confirmation dialog says so. The other choice - refuse
-to delete while bookings exist - is also fair. I picked the one that keeps the
-admin screen predictable, and I would ask the product owner which they want.
+to delete while bookings exist - is also fair. The choice made here keeps the
+admin screen predictable; the product owner should be asked which they want.
 
 ## Where things live
 
@@ -142,7 +142,7 @@ not answer them:
 
 - Can a user hold more than one booking for the same event? Right now yes.
 - Is there a limit on tickets per person per event? Right now it is 10 per
-  booking, which I picked; the brief does not say.
+  booking, a number chosen here; the brief does not say.
 - When an event is deleted, should its bookings disappear or should the delete be
   refused?
 - Do cancelled bookings need to stay visible forever, for reporting?
@@ -150,7 +150,7 @@ not answer them:
   That is where real ticketing systems get complicated.
 - Are refunds involved at all, or is cancelling purely about the seat count?
 
-## Trade-offs I chose
+## Trade-offs made
 
 - SQLite, because it is a real file database and needs no server to review. The
   cost: one writer at a time.
@@ -159,12 +159,12 @@ not answer them:
 - Search includes past events, because a date-range search should mean what it
   says; the plain event list is the one that means "upcoming".
 - No frontend test framework yet. The backend carries the rules, so that is where
-  the tests earn their keep. I would add Vitest next.
+  the tests earn their keep. Vitest would be next.
 
 ## If they ask about AI
 
 The commits carry a `Co-authored-by:` line wherever an assistant helped, as the
-brief asks. The honest answer is in the README's "My AI Usage" section, in my own
-words: I directed the work, wrote the requirements down as tests, and reviewed
-what came back. The parts I had to slow down on were the ones where the code
-looked right but the rule was subtly wrong.
+brief asks. The honest answer is in the README's "My AI Usage" section: Instinct
+wrote the code, the tests and the commits. I gave it the brief, said to build it,
+and set the deadline. What I can speak to now is how the app works and why each
+rule is there, which is what these notes are for.
