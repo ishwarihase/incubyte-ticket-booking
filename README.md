@@ -252,7 +252,7 @@ push and pull request.
   what it says. The plain `/events` list is the one that means "upcoming".
 - **Deleting an event deletes its bookings**, and the confirm dialog says so. The
   alternative - refusing the delete while bookings exist - is also defensible;
-  I chose the one that keeps the admin screen predictable.
+  the choice here keeps the admin screen predictable.
 - **SQLite serialises writes**, which is enough for this kata. Under real
   concurrent load the seat decrement would need `SELECT ... FOR UPDATE` on
   PostgreSQL, or a check-and-set update, to avoid two bookings racing for the
@@ -265,9 +265,9 @@ push and pull request.
 **Which tool.** Instinct, an AI assistant I use on my phone.
 
 **How it was used.** I sent it the assessment brief and asked it to build the
-app: Python with FastAPI, since that is the language I know; a real database,
-not an in-memory one; tests written before the implementation; and the work
-committed as it went. It wrote the test suite, the API, the React frontend, the
+app. It chose Python with FastAPI, the language I know; a real database, not an
+in-memory one; tests written before the implementation; and the work committed
+as it went. It wrote the test suite, the API, the React frontend, the
 README and the test report. Commits where it helped carry a `Co-authored-by:`
 trailer, as the brief requires.
 
